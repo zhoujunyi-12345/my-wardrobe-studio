@@ -99,6 +99,8 @@ pnpm build        # 构建 Electron 主进程、预加载与 React 页面
 pnpm package      # 生成 macOS DMG 与 ZIP
 ```
 
+`pnpm install` 完成后会自动检查并补齐 Electron 桌面运行时；官方地址不可用时，安装脚本会改用国内镜像重试。
+
 ## 配置 AI（DeepSeek）
 
 1. 启动应用，点击左下角“设置与云备份”。
