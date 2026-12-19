@@ -641,7 +641,7 @@ def build():
     add_section_heading(document, "04", "安装与运行")
     add_body(
         document,
-        "当前已在本机实际验证 macOS ARM64（Apple Silicon）DMG。代码已扩展为 Electron 桌面端 + Capacitor Android/iOS 双端架构，并配置 Windows x64、Linux x64、Intel/ARM Mac、Android 8+ 与 iOS 16+ 的 GitHub Actions 原生构建；其他平台需推送仓库后生成并验收。",
+        "当前已在本机实际验证 macOS ARM64（Apple Silicon）DMG。GitHub Actions 运行 `50504787305` 已成功构建 Windows x64、Linux x64、macOS Intel、macOS Apple Silicon、Android APK 与 iOS 模拟器包；Windows/Linux/Android 实体设备安装走查和真实 iPhone 签名仍待后续验收。",
         bold_prefix="支持环境  ",
     )
     add_table(
@@ -824,9 +824,9 @@ def build():
             ("空/加载/错误/确认/Toast", "已完成", "主要异常有明确提示"),
             ("首次示例与文档", "已完成", "12 件示例、README、设计/AI/测试/迭代/脚本"),
             ("macOS 安装包", "已完成（未公证）", "DMG 有效；成品包全新目录运行"),
-            ("Windows / Linux / Intel Mac", "CI 已配置，待生成实体包", "推送 GitHub 后由原生 Runner 构建并留存 Artifact"),
-            ("Android APK", "工程与 CI 已配置，待生成实体包", "原生 SQLite、触控 UI、图标与启动页；release key 待生成"),
-            ("iOS", "模拟器 CI 已配置；真机受阻", "无 Apple Developer 账户，不能签名安装到普通 iPhone/TestFlight"),
+            ("Windows / Linux / Intel Mac", "已完成原生构建", "GitHub Actions `50504787305` 成功；实体设备待安装走查"),
+            ("Android APK", "已完成原生构建", "APK 完整性与原生库通过；当前用调试签名兜底，release key 待生成"),
+            ("iOS", "模拟器包已成功；真机受阻", "无 Apple Developer 账户，不能签名安装到普通 iPhone/TestFlight"),
             ("演示视频", "待本人录制", "脚本已提供；不可由 AI 代录"),
             ("GitHub/视频链接", "待本人填写", "不得伪造链接或用户反馈"),
         ],
@@ -847,7 +847,7 @@ def build():
         [
             "真实 DeepSeek 与真实 Supabase 项目需本人用凭据实测；目前以模拟协议与代码/SQL 验证边界。",
             "AI 建议的审美质量存在主观差异，后续应收集真实使用记录，不伪造用户反馈。",
-            "全平台实体安装包需推送 GitHub 后由各原生 Runner 实际生成；当前机器只能本机验证 macOS ARM64。",
+            "全平台原生构建已成功，但 Windows/Linux/Android 实体设备安装走查尚未完成；当前机器只能本机运行验证 macOS ARM64。",
             "没有 Apple Developer Program 账户时，iOS 只能构建模拟器版本，无法安装到任意真实 iPhone 或发布 TestFlight。",
             "云备份是快照式手动上传/恢复，不是冲突合并式实时同步。",
             "没有拍照自动识衣；用户需手动录入基础字段，录入成本仍可继续降低。",
@@ -860,7 +860,7 @@ def build():
             "邀请 3 位同学使用示例或自己的衣橱，记录真实反馈后再决定是否增加衣物识别。",
             "对真实 DeepSeek 结果做小样本对比，优化提示词中的场景/温度权重，同时保留本地校验。",
             "若确有多端需求，再设计明确的同步协议和冲突策略，而不是把当前云备份误称为实时同步。",
-            "补齐 Windows 安装包与 Apple 签名公证；完善无障碍与键盘全流程操作。",
+            "在实体 Windows/Linux/Android 设备完成安装走查，并补齐 Apple 签名公证；完善无障碍与键盘全流程操作。",
         ],
     )
     add_callout(
