@@ -1,0 +1,13 @@
+node_modules/
+.pnpm-store/
+out/
+release/
+coverage/
+*.tsbuildinfo
+*.log
+.DS_Store
+.env
+.env.*
+!.env.example
+build/icon.iconset/
+
