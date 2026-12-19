@@ -133,6 +133,10 @@ p {
   border: 0;
 }
 
+.mobile-settings-fab {
+  display: none;
+}
+
 .spin {
   animation: spin 0.9s linear infinite;
 }
@@ -4252,6 +4256,397 @@ p {
 
   .settings-panel {
     max-height: none;
+  }
+}
+
+@media (max-width: 640px) {
+  .app-shell {
+    display: block;
+    height: 100dvh;
+  }
+
+  .sidebar {
+    position: fixed;
+    z-index: 200;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    display: block;
+    width: auto;
+    height: 72px;
+    padding: 7px 8px calc(7px + env(safe-area-inset-bottom));
+    overflow: visible;
+    background: rgba(28, 24, 21, 0.97);
+    backdrop-filter: blur(18px);
+    box-shadow: 0 -10px 34px rgba(31, 23, 17, 0.2);
+  }
+
+  .sidebar::after,
+  .brand,
+  .sidebar-date,
+  .sidebar-spacer,
+  .closet-pulse,
+  .sidebar-tools {
+    display: none;
+  }
+
+  .side-nav {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 4px;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+  }
+
+  .nav-item {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    justify-content: center;
+    min-width: 0;
+    padding: 5px 2px;
+    border-radius: 13px;
+    text-align: center;
+  }
+
+  .nav-item:hover {
+    transform: none;
+  }
+
+  .nav-icon {
+    width: 33px;
+    height: 33px;
+    border-radius: 11px;
+  }
+
+  .nav-copy {
+    display: block;
+  }
+
+  .nav-copy strong {
+    display: block;
+    font-size: 9px;
+    line-height: 1.2;
+  }
+
+  .nav-copy small {
+    display: none;
+  }
+
+  .nav-badge {
+    top: 2px;
+    right: 8px;
+  }
+
+  .main-scroll {
+    height: 100dvh;
+  }
+
+  .mobile-settings-fab {
+    position: fixed;
+    z-index: 180;
+    top: 12px;
+    right: 12px;
+    display: grid;
+    width: 42px;
+    height: 42px;
+    place-items: center;
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    border-radius: 14px;
+    color: #fff8ed;
+    background: rgba(33, 29, 25, 0.9);
+    box-shadow: 0 9px 22px rgba(33, 29, 25, 0.2);
+    backdrop-filter: blur(10px);
+  }
+
+  .refresh-progress {
+    left: 0;
+  }
+
+  .page {
+    padding: 22px 14px 102px;
+  }
+
+  .page-header {
+    gap: 17px;
+    margin-bottom: 23px;
+  }
+
+  .page-title h1 {
+    font-size: 35px;
+  }
+
+  .page-title p {
+    margin-top: 8px;
+    font-size: 12px;
+    line-height: 1.65;
+  }
+
+  .page-actions {
+    width: 100%;
+    gap: 7px;
+  }
+
+  .page-actions .button {
+    flex: 1 1 auto;
+    min-height: 42px;
+    padding: 0 12px;
+    font-size: 12px;
+  }
+
+  .wardrobe-metrics {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 9px;
+  }
+
+  .metric-card {
+    min-height: 112px;
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 8px;
+    padding: 13px;
+  }
+
+  .metric-card strong {
+    font-size: 24px;
+  }
+
+  .metric-card .metric-money {
+    font-size: 19px;
+  }
+
+  .metric-icon {
+    width: 36px;
+    height: 36px;
+    border-radius: 11px;
+  }
+
+  .toolbar-panel {
+    padding: 12px;
+    border-radius: 17px;
+  }
+
+  .filter-row {
+    width: 100%;
+  }
+
+  .filter-row .compact-select {
+    width: 100%;
+  }
+
+  .clothes-grid {
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+
+  .cloth-card:hover,
+  .outfit-card:hover {
+    transform: none;
+  }
+
+  .cloth-top-actions {
+    opacity: 1;
+    transform: none;
+  }
+
+  .cloth-card-actions .card-action {
+    min-height: 40px;
+  }
+
+  .laundry-summary-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 7px;
+  }
+
+  .laundry-stat {
+    min-height: 112px;
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 7px;
+    padding: 12px;
+  }
+
+  .laundry-stat-icon {
+    width: 35px;
+    height: 35px;
+    border-radius: 11px;
+  }
+
+  .laundry-stat strong {
+    font-size: 26px;
+  }
+
+  .laundry-stat small {
+    display: none;
+  }
+
+  .laundry-lane {
+    min-height: 280px;
+    padding: 13px;
+    border-radius: 19px;
+  }
+
+  .laundry-card {
+    align-items: flex-start;
+  }
+
+  .ai-feature-ribbon {
+    gap: 12px;
+    padding: 17px;
+    border-radius: 20px;
+  }
+
+  .ribbon-copy h2 {
+    font-size: 17px;
+  }
+
+  .ribbon-copy p,
+  .ribbon-status {
+    display: none;
+  }
+
+  .outfit-filter-bar {
+    gap: 9px;
+    padding: 11px;
+  }
+
+  .outfit-filter-bar > div {
+    width: 100%;
+  }
+
+  .outfit-filter-bar .compact-select {
+    flex: 1;
+  }
+
+  .filter-result {
+    margin-left: 0;
+  }
+
+  .outfit-collage {
+    height: 250px;
+  }
+
+  .declutter-stat-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 9px;
+  }
+
+  .declutter-stat {
+    min-height: 138px;
+    padding: 14px;
+  }
+
+  .declutter-stat strong {
+    font-size: 25px;
+  }
+
+  .declutter-stat.stat-main strong {
+    font-size: 34px;
+  }
+
+  .dormant-row {
+    gap: 10px;
+    padding: 13px;
+  }
+
+  .dormant-actions {
+    justify-content: stretch;
+  }
+
+  .dormant-actions .button {
+    flex: 1;
+  }
+
+  .modal-backdrop {
+    align-items: end;
+    padding: 0;
+  }
+
+  .modal-panel,
+  .modal-sm,
+  .modal-md,
+  .modal-lg,
+  .modal-xl {
+    width: 100%;
+    max-height: 94dvh;
+    border-radius: 24px 24px 0 0;
+  }
+
+  .modal-header {
+    padding: 20px 17px 15px;
+  }
+
+  .modal-header h2 {
+    font-size: 23px;
+  }
+
+  .modal-content {
+    padding: 17px 15px calc(22px + env(safe-area-inset-bottom));
+  }
+
+  .modal-actions {
+    position: sticky;
+    z-index: 2;
+    bottom: -22px;
+    margin-right: -15px;
+    margin-left: -15px;
+    padding: 13px 15px calc(13px + env(safe-area-inset-bottom));
+    background: rgba(255, 253, 249, 0.96);
+    backdrop-filter: blur(12px);
+  }
+
+  .form-section {
+    padding: 14px;
+  }
+
+  .photo-dropzone {
+    height: 190px;
+  }
+
+  .settings-layout {
+    display: block;
+  }
+
+  .settings-tabs {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    padding: 10px;
+  }
+
+  .settings-tab {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    justify-content: center;
+    padding: 8px 3px;
+    text-align: center;
+  }
+
+  .settings-tab > svg {
+    display: none;
+  }
+
+  .settings-tab-icon {
+    width: 31px;
+    height: 31px;
+  }
+
+  .settings-panel {
+    max-height: none;
+    padding: 17px 15px 28px;
+  }
+
+  .cloud-backup-actions,
+  .about-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .toast-viewport {
+    right: 12px;
+    bottom: 84px;
+    width: calc(100vw - 24px);
   }
 }
 

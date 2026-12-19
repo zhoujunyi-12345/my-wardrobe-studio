@@ -1,0 +1,140 @@
+name: Build all platforms
+
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: read
+
+jobs:
+  desktop:
+    name: Desktop · ${{ matrix.name }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: Windows x64
+            os: windows-latest
+            artifact: release-windows-x64
+            files: |
+              release/*.exe
+              release/*.exe.blockmap
+            package: pnpm exec electron-builder --win nsis --x64
+          - name: Linux x64
+            os: ubuntu-latest
+            artifact: release-linux-x64
+            files: |
+              release/*.AppImage
+              release/*.AppImage.blockmap
+            package: pnpm exec electron-builder --linux AppImage --x64
+          - name: macOS Intel
+            os: macos-15-intel
+            artifact: release-macos-x64
+            files: |
+              release/*-x64.dmg
+              release/*-x64.zip
+            package: pnpm exec electron-builder --mac dmg zip --x64
+          - name: macOS Apple Silicon
+            os: macos-latest
+            artifact: release-macos-arm64
+            files: |
+              release/*-arm64.dmg
+              release/*-arm64.zip
+            package: pnpm exec electron-builder --mac dmg zip --arm64
+    runs-on: ${{ matrix.os }}
+    env:
+      CSC_IDENTITY_AUTO_DISCOVERY: "false"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.25.0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+      - name: Install Linux packaging tools
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y libarchive-tools
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm typecheck
+      - run: pnpm test
+      - run: pnpm build
+      - name: Package desktop app
+        run: ${{ matrix.package }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.artifact }}
+          path: ${{ matrix.files }}
+          if-no-files-found: error
+
+  android:
+    name: Android · APK
+    runs-on: ubuntu-latest
+    env:
+      ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+      ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+      ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+      ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.25.0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm build:mobile
+      - run: pnpm exec cap sync android
+      - name: Build installable APK
+        run: bash scripts/ci/build-android.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release-android
+          path: release/mobile/*.apk
+          if-no-files-found: error
+
+  ios:
+    name: iOS · Simulator or signed IPA
+    runs-on: macos-15
+    env:
+      IOS_CERTIFICATE_BASE64: ${{ secrets.IOS_CERTIFICATE_BASE64 }}
+      IOS_CERTIFICATE_PASSWORD: ${{ secrets.IOS_CERTIFICATE_PASSWORD }}
+      IOS_PROVISIONING_PROFILE_BASE64: ${{ secrets.IOS_PROVISIONING_PROFILE_BASE64 }}
+      IOS_PROVISIONING_PROFILE_NAME: ${{ secrets.IOS_PROVISIONING_PROFILE_NAME }}
+      IOS_TEAM_ID: ${{ secrets.IOS_TEAM_ID }}
+      IOS_EXPORT_METHOD: ${{ secrets.IOS_EXPORT_METHOD }}
+      APP_STORE_CONNECT_API_KEY_BASE64: ${{ secrets.APP_STORE_CONNECT_API_KEY_BASE64 }}
+      APP_STORE_CONNECT_KEY_ID: ${{ secrets.APP_STORE_CONNECT_KEY_ID }}
+      APP_STORE_CONNECT_ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_ISSUER_ID }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.25.0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm build:mobile
+      - run: pnpm exec cap sync ios
+      - name: Build iOS artifact
+        run: bash scripts/ci/build-ios.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release-ios
+          path: |
+            release/mobile/*.ipa
+            release/mobile/*Simulator*.zip
+          if-no-files-found: error
+

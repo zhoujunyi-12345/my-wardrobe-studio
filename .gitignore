@@ -10,4 +10,12 @@ coverage/
 .env.*
 !.env.example
 build/icon.iconset/
+dist/
+.signing/
+*.jks
+*.keystore
+android/local.properties
+ios/App/App/public/
+ios/App/App/capacitor.config.json
+ios/App/App/config.xml
 

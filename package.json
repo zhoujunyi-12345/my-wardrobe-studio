@@ -6,12 +6,18 @@
   "author": "我的衣柜课程项目",
   "license": "MIT",
   "private": true,
+  "packageManager": "pnpm@11.25.0",
   "type": "module",
   "scripts": {
     "postinstall": "node scripts/install-electron.mjs",
     "dev": "electron-vite dev",
     "build": "electron-vite build",
+    "build:mobile": "vite build --config vite.mobile.config.ts",
     "start": "electron-vite preview",
+    "mobile:sync": "pnpm build:mobile && cap sync",
+    "mobile:android": "pnpm mobile:sync android",
+    "mobile:ios": "pnpm mobile:sync ios",
+    "mobile:assets": "capacitor-assets generate --android --ios --assetPath assets",
     "typecheck": "tsc -p tsconfig.node.json --noEmit && tsc -p tsconfig.web.json --noEmit",
     "test": "vitest run",
     "test:watch": "vitest",
@@ -22,6 +28,15 @@
     "better-sqlite3": "latest"
   },
   "devDependencies": {
+    "@capacitor-community/sqlite": "^9.0.0",
+    "@capacitor/android": "^9.2.0",
+    "@capacitor/assets": "^4.0.0",
+    "@capacitor/cli": "^9.2.0",
+    "@capacitor/core": "^9.2.0",
+    "@capacitor/filesystem": "^9.0.0",
+    "@capacitor/ios": "^9.2.0",
+    "@capacitor/preferences": "^9.0.2",
+    "@capacitor/share": "^9.0.2",
     "@supabase/supabase-js": "latest",
     "@types/better-sqlite3": "latest",
     "@types/node": "latest",
@@ -76,4 +91,3 @@
     }
   }
 }
-

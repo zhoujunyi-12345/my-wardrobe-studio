@@ -101,4 +101,28 @@ for filename, dimension in icon_specs.items():
     resized = canvas.resize((dimension, dimension), Image.Resampling.LANCZOS)
     resized.save(iconset / filename, format="PNG", optimize=True)
 
+# Mobile icon, adaptive icon and splash sources for Capacitor Assets.
+assets = ROOT / "assets"
+assets.mkdir(parents=True, exist_ok=True)
+canvas.save(assets / "icon-only.png")
+
+foreground = Image.new("RGBA", (SIZE, SIZE), (0, 0, 0, 0))
+foreground_seal = seal.resize((640, 640), Image.Resampling.LANCZOS)
+foreground.alpha_composite(foreground_seal, (192, 192))
+foreground.save(assets / "icon-foreground.png")
+
+background = Image.new("RGBA", (SIZE, SIZE), (31, 27, 23, 255))
+background.save(assets / "icon-background.png")
+
+
+def make_splash(bg_color: tuple[int, int, int], output: Path) -> None:
+    splash = Image.new("RGB", (2732, 2732), bg_color)
+    logo = canvas.resize((650, 650), Image.Resampling.LANCZOS)
+    splash.paste(logo, ((2732 - 650) // 2, (2732 - 650) // 2), logo)
+    splash.save(output, format="PNG", optimize=True)
+
+
+make_splash((243, 237, 227), assets / "splash.png")
+make_splash((31, 27, 23), assets / "splash-dark.png")
+
 print(BUILD / "icon.png")

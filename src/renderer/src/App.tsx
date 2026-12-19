@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { AlertTriangle, RefreshCw } from 'lucide-react'
+import { AlertTriangle, RefreshCw, Settings2 } from 'lucide-react'
 import type { BackupPreview, Clothes, Outfit, PageId } from '@shared/types'
 import { AiStylistModal } from '@/components/AiStylistModal'
 import { ClothFormModal } from '@/components/ClothFormModal'
@@ -153,6 +153,13 @@ function Workspace(): JSX.Element {
           />
         )}
       </main>
+      <button
+        className="mobile-settings-fab"
+        onClick={() => setSettingsOpen(true)}
+        aria-label="打开设置与云备份"
+      >
+        <Settings2 size={19} />
+      </button>
 
       <ClothFormModal
         open={clothModal.open}

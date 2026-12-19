@@ -641,7 +641,7 @@ def build():
     add_section_heading(document, "04", "安装与运行")
     add_body(
         document,
-        "当前已验证环境为 macOS ARM64（Apple Silicon）。成品文件包括 DMG 安装镜像、ZIP 分发压缩包与成品 `.app`；当前为课程本地构建，未进行 Apple Developer 公证。",
+        "当前已在本机实际验证 macOS ARM64（Apple Silicon）DMG。代码已扩展为 Electron 桌面端 + Capacitor Android/iOS 双端架构，并配置 Windows x64、Linux x64、Intel/ARM Mac、Android 8+ 与 iOS 16+ 的 GitHub Actions 原生构建；其他平台需推送仓库后生成并验收。",
         bold_prefix="支持环境  ",
     )
     add_table(
@@ -651,7 +651,10 @@ def build():
             ("安装镜像", "`release/我的衣柜-1.0.0-arm64.dmg`", "约 127MB；hdiutil verify 校验有效"),
             ("分发压缩包", "`release/我的衣柜-1.0.0-arm64.zip`", "约 123MB；解压后可运行"),
             ("成品目录", "`release/mac-arm64/我的衣柜.app`", "含自定义图标与 app.asar"),
-            ("源码", "本工作区 Git 仓库；提交前推送 GitHub", "保留三轮真实提交"),
+            ("Windows / Linux / Intel Mac", "GitHub Actions → `release-*`", "原生环境构建 `.exe`、`.AppImage`、`.dmg`"),
+            ("Android", "GitHub Actions → `release-android`", "Capacitor SQLite + APK；可配置 release key"),
+            ("iOS", "GitHub Actions → `release-ios`", "无 Apple 签名时仅模拟器包；真机需 Developer Program"),
+            ("源码", "本工作区 Git 仓库；提交前推送 GitHub", "保留真实迭代与全平台 CI 配置"),
         ],
         [3.0, 6.0, 7.3],
         font_size=8.8,
@@ -665,6 +668,7 @@ def build():
             "从应用程序或启动台打开。若被系统拦截，右键选择“打开”，或执行 `xattr -dr com.apple.quarantine \"/Applications/我的衣柜.app\"`。",
             "首次进入空衣柜，可点击“载入示例衣橱”，或直接添加自己的衣物。",
             "进入“设置与云备份”，填写个人 DeepSeek Key；如需云备份，先执行 `supabase/schema.sql`，再填 Supabase URL/anon key 并登录。",
+            "其他平台：将仓库推送到 GitHub，在 Actions 运行 `Build all platforms`，下载对应 Artifact；Android 手机允许“未知来源”后安装 APK。",
         ],
     )
     add_subheading(document, "4.2", "数据与已知限制")
@@ -675,7 +679,8 @@ def build():
             "关闭应用后数据仍保留；JSON 备份包含衣物、搭配、关联、图片与 AI 日志。",
             "DeepSeek 与 Supabase 依赖网络；应用核心 CRUD、洗衣、手动搭配、断舍离与本地备份离线可用。",
             "Supabase 是手动云备份，不是实时多端同步；云端表启用 RLS，只允许当前登录用户访问。",
-            "macOS 安装包未公证；Windows/Linux 已配置目标但需在对应系统上构建验证。",
+            "移动端使用 Capacitor 原生 SQLite，应用 ID 为 `com.mywardrobe.studio`；照片来自系统相册/相机选择器。",
+            "Windows/Linux/Intel Mac/Android 实体包由 GitHub 原生 Runner 生成；iOS 真机与 TestFlight 必须有 Apple Developer Program 签名，当前未提供账户。",
         ],
     )
 
@@ -710,6 +715,7 @@ def build():
             ("React 19 + TypeScript 7", "页面、组件、状态、类型", "生态成熟，严格类型降低数据结构风险"),
             ("electron-vite / Vite 8", "主进程、预加载与页面构建", "开发反馈快，统一构建三端代码"),
             ("better-sqlite3 / SQLite", "本地主库、外键、WAL、事务", "离线持久化、可解释的多表关系"),
+            ("Capacitor 9 + SQLite", "Android/iOS 原生壳与移动本地库", "复用 React UI，同时保留 3 张业务表和系统文件能力"),
             ("DeepSeek Chat Completions", "运行时穿搭与整理建议", "中文表达与成本适合课程项目，兼容可替换接口"),
             ("Supabase PostgreSQL", "可选账户与手动云备份", "RLS 权限与 PostgreSQL 事务 RPC；不作为断网单点"),
             ("Vitest", "16 项领域、数据库与模拟 AI 测试", "无需付费 Key 也可测异常与核心规则"),
@@ -786,7 +792,6 @@ def build():
         [3.0, 5.0, 4.7, 3.8],
         font_size=8.0,
     )
-    document.add_page_break()
     add_subheading(document, "8.1", "设计与成品差异")
     add_table(
         document,
@@ -819,7 +824,9 @@ def build():
             ("空/加载/错误/确认/Toast", "已完成", "主要异常有明确提示"),
             ("首次示例与文档", "已完成", "12 件示例、README、设计/AI/测试/迭代/脚本"),
             ("macOS 安装包", "已完成（未公证）", "DMG 有效；成品包全新目录运行"),
-            ("Windows/Linux 包", "未打包", "配置已备；需对应系统构建验证"),
+            ("Windows / Linux / Intel Mac", "CI 已配置，待生成实体包", "推送 GitHub 后由原生 Runner 构建并留存 Artifact"),
+            ("Android APK", "工程与 CI 已配置，待生成实体包", "原生 SQLite、触控 UI、图标与启动页；release key 待生成"),
+            ("iOS", "模拟器 CI 已配置；真机受阻", "无 Apple Developer 账户，不能签名安装到普通 iPhone/TestFlight"),
             ("演示视频", "待本人录制", "脚本已提供；不可由 AI 代录"),
             ("GitHub/视频链接", "待本人填写", "不得伪造链接或用户反馈"),
         ],
@@ -840,7 +847,8 @@ def build():
         [
             "真实 DeepSeek 与真实 Supabase 项目需本人用凭据实测；目前以模拟协议与代码/SQL 验证边界。",
             "AI 建议的审美质量存在主观差异，后续应收集真实使用记录，不伪造用户反馈。",
-            "macOS 包尚未做 Apple Developer 签名和公证；跨平台包仍需对应系统实测。",
+            "全平台实体安装包需推送 GitHub 后由各原生 Runner 实际生成；当前机器只能本机验证 macOS ARM64。",
+            "没有 Apple Developer Program 账户时，iOS 只能构建模拟器版本，无法安装到任意真实 iPhone 或发布 TestFlight。",
             "云备份是快照式手动上传/恢复，不是冲突合并式实时同步。",
             "没有拍照自动识衣；用户需手动录入基础字段，录入成本仍可继续降低。",
         ],

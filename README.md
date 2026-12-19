@@ -10,7 +10,7 @@
 
 | 课程要求 | 本项目落实 |
 |---|---|
-| 可安装桌面应用 | Electron 桌面端，已生成 macOS ARM64 DMG 与 ZIP |
+| 可安装应用 | Electron 桌面端 + Capacitor Android/iOS 工程；已生成 macOS ARM64 DMG，并提供 Windows、Linux、Android、iOS 原生 CI 构建 |
 | 本地数据库、不少于 3 张表 | SQLite：`clothes`、`outfits`、`outfit_clothes`，另有 `ai_recommendations` 与 `settings` 支撑闭环 |
 | 不少于 3 个功能模块 | 我的衣柜、穿搭搭配、洗衣待办、断舍离、备份恢复、设置与云备份 |
 | AI 是核心流程 | DeepSeek 根据真实干净衣物库存生成 2–3 套造型、解释理由、允许保存为搭配；断开 AI 后核心差异化决策能力消失 |
@@ -83,8 +83,22 @@ xattr -dr com.apple.quarantine "/Applications/我的衣柜.app"
 DMG SHA-256：
 
 ```text
-75507caf9110dbb7d46b3ffda732cc05c9397bab66aa26db792a24f344903c8d
+c6d2c00f2a512bf3d313c35c1547702c8a88d15b62f0b3548ce41db06e141033
 ```
+
+### 全平台安装包
+
+项目已经提供以下目标与 GitHub Actions 原生构建流程：
+
+| 平台 | 产物 | 当前状态 |
+|---|---|---|
+| Windows 10/11 x64 | `.exe` NSIS | 原生 Windows CI 构建 |
+| macOS Intel / Apple Silicon | `.dmg`、`.zip` | Apple Silicon 已本机验证；Intel 由 Intel Mac CI 构建 |
+| Linux x64 | `.AppImage` | Ubuntu CI 构建 |
+| Android 8+ | 可安装 `.apk` | Capacitor + 原生 SQLite；配置签名后使用 release key |
+| iPhone iOS 16+ | `.ipa` / TestFlight | 无 Apple Developer 账户时 CI 只产出模拟器包，不能装到真机 |
+
+推送到 GitHub 后，在 Actions 中手动运行 `Build all platforms`，或推送 `v1.0.0` 这类标签。完整命令、签名与 Secrets 说明见 [多平台构建与签名](docs/多平台构建与签名.md)。
 
 ### 源码环境
 
@@ -97,6 +111,11 @@ pnpm typecheck    # TypeScript 检查
 pnpm test         # 自动化测试
 pnpm build        # 构建 Electron 主进程、预加载与 React 页面
 pnpm package      # 生成 macOS DMG 与 ZIP
+
+pnpm build:mobile # 构建 Android/iOS Web 资源
+pnpm mobile:sync  # 同步 Capacitor 原生工程
+pnpm mobile:android
+pnpm mobile:ios
 ```
 
 `pnpm install` 完成后会自动检查并补齐 Electron 桌面运行时；官方地址不可用时，安装脚本会改用国内镜像重试。
@@ -162,7 +181,9 @@ release/      已生成的 macOS 安装包与分发压缩包
 
 ## 已知边界
 
-- 当前安装包为 macOS ARM64，未进行 Apple Developer 公证；Windows/Linux 已配置构建目标但需在对应系统上打包验证。
+- 已在本机验证的实体安装包仍是 macOS ARM64。Windows、Linux、Intel Mac 和 Android 需要在 GitHub Actions 原生环境生成并验收。
+- 没有付费 Apple Developer Program 账户时，iOS 只能构建模拟器版本；真实 iPhone、TestFlight 与 App Store 必须提供 Apple 签名凭据。
+- Android release 签名需要单独生成并备份 keystore；未配置 Secrets 时 CI 会使用调试密钥生成可安装的兜底 APK。
 - 应用面向个人单机使用；Supabase 是手动云备份，不是实时多端同步。
 - DeepSeek 建议依赖网络与个人 API 额度；没有 API Key 时应用其余功能仍可完整使用。
 - 真实 DeepSeek 与真实 Supabase 项目需由使用者填入个人凭据后验收；仓库已用模拟接口验证 AI 协议与错误路径。
@@ -175,6 +196,7 @@ release/      已生成的 macOS 安装包与分发压缩包
 - [测试清单与完成度对照表](docs/测试清单.md)
 - [三轮迭代记录](docs/迭代记录.md)
 - [安装与验证记录](docs/安装与验证记录.md)
+- [多平台构建与签名](docs/多平台构建与签名.md)
 - [3 分钟演示视频脚本](docs/演示视频脚本.md)
 - [Word 作品说明文档](docs/我的衣柜-作品说明文档.docx)
 - [PDF 作品说明文档](docs/我的衣柜-作品说明文档.pdf)
