@@ -187,7 +187,7 @@ release/      已生成的 macOS 安装包与分发压缩包
 - Android release 签名需要单独生成并备份 keystore；未配置 Secrets 时 CI 会使用调试密钥生成可安装的兜底 APK。
 - 应用面向个人单机使用；Supabase 是手动云备份，不是实时多端同步。
 - DeepSeek 建议依赖网络与个人 API 额度；没有 API Key 时应用其余功能仍可完整使用。
-- 真实 DeepSeek 与真实 Supabase 项目需由使用者填入个人凭据后验收；仓库已用模拟接口验证 AI 协议与错误路径。
+- DeepSeek 已于 2026-12-20 用真实 API Key 完成连接与穿搭生成验收；Supabase 真实项目属于可选云备份，仍需个人凭据后验收。
 - 演示视频需要本人录制并出声讲解，脚本见 [`docs/演示视频脚本.md`](docs/演示视频脚本.md)。
 
 ## 课程文档索引
