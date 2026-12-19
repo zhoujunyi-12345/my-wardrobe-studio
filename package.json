@@ -2,6 +2,7 @@
   "name": "my-wardrobe-studio",
   "version": "1.0.0",
   "description": "衣间：本地优先的 AI 私人衣橱与穿搭决策桌面应用",
+  "desktopName": "我的衣柜",
   "main": "./out/main/index.js",
   "author": "我的衣柜课程项目",
   "license": "MIT",
@@ -84,6 +85,7 @@
     },
     "linux": {
       "icon": "build/icon.png",
+      "syncDesktopName": true,
       "target": [
         "AppImage"
       ],
