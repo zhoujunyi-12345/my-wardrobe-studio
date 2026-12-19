@@ -158,6 +158,45 @@ describe('AI 穿搭核心流程（模拟模型接口）', () => {
     expect(log?.errorMessage).toContain('AI 密钥无效')
   })
 
+  it('网络中断时给出明确提示且不崩溃', async () => {
+    const db = createDb()
+    db.createClothes({
+      name: '白色衬衫',
+      category: '上装',
+      color: '白色',
+      price: 129,
+      purchaseDate: '2026-01-01',
+      wearCount: 4,
+      lastWornAt: '2026-11-01',
+      imageData: null,
+      notes: ''
+    })
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => {
+        throw new TypeError('fetch failed')
+      })
+    )
+
+    await expect(
+      recommendOutfits(
+        db,
+        { baseUrl: 'https://mock.deepseek.local', apiKey: 'test-key-12345678', model: 'mock-model' },
+        {
+          occasion: '上课',
+          weather: '阴天',
+          temperature: 12,
+          stylePreference: '简约',
+          additionalNotes: ''
+        }
+      )
+    ).rejects.toThrow('无法连接 AI 服务')
+    expect(db.listAiRecommendations()[0]).toMatchObject({
+      status: 'error',
+      acceptedOutfitId: null
+    })
+  })
+
   it('断舍离建议只保留真实候选衣物 ID', async () => {
     const db = createDb()
     const old = db.createClothes({
