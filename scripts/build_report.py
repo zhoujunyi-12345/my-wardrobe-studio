@@ -366,7 +366,10 @@ def build():
         ("班级", "数字经济2502"),
         ("完成日期", "2026 年 12 月 19 日"),
         ("GitHub 仓库", "https://github.com/zhoujunyi-12345/my-wardrobe-studio"),
-        ("演示视频", "【提交前填写】"),
+        (
+            "演示视频",
+            "https://github.com/zhoujunyi-12345/my-wardrobe-studio/blob/main/submission/我的衣柜-演示视频.mp4",
+        ),
     ]
     for row, (label, value) in zip(cover_table.rows, cover_fields):
         write_cell(row.cells[0], label, bold=True, color=MUTED, size=9.5)
@@ -691,7 +694,10 @@ def build():
         ["提交项", "状态/填写内容"],
         [
             ("GitHub 仓库链接", "https://github.com/zhoujunyi-12345/my-wardrobe-studio"),
-            ("演示视频链接", "【提交前填写：本人录制并上传后粘贴】"),
+            (
+                "演示视频链接",
+                "https://github.com/zhoujunyi-12345/my-wardrobe-studio/blob/main/submission/我的衣柜-演示视频.mp4",
+            ),
             ("演示时长", "不超过 3 分钟，本人出镜或录屏并出声讲解"),
             ("必须展示的异常", "未配置 Key / 错误 Key / 断网，或导入无效 JSON 的明确提示"),
             ("本地 Git 迭代", "迭代1：`a452757`；迭代2：`d1e2aad`；迭代3：本报告与安装包交付提交"),
@@ -827,8 +833,8 @@ def build():
             ("Windows / Linux / Intel Mac", "已完成原生构建", "GitHub Actions `50504787305` 成功；实体设备待安装走查"),
             ("Android APK", "已完成原生构建", "APK 完整性与原生库通过；当前用调试签名兜底，release key 待生成"),
             ("iOS", "模拟器包已成功；真机受阻", "无 Apple Developer 账户，不能签名安装到普通 iPhone/TestFlight"),
-            ("演示视频", "待本人录制", "脚本已提供；不可由 AI 代录"),
-            ("GitHub/视频链接", "部分完成", "GitHub 仓库已填写并推送；视频尚待本人录制上传"),
+            ("演示视频", "已完成", "2分50秒原速连贯版，本人配音，含安装、主线流程与失败场景"),
+            ("GitHub/视频链接", "已完成", "源码仓库与最终演示视频均已填写并推送"),
         ],
         [6.0, 3.6, 6.9],
         font_size=8.4,
