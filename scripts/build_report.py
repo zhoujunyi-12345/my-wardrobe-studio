@@ -389,7 +389,7 @@ def build():
     add_section_heading(document, "01", "问题与用户")
     add_body(
         document,
-        "本作品面向每周有课、通勤、小组汇报与 occasional 约会的大二/大三住校学生。痛点并不只是“衣服没有地方记”，而是在具体时刻无法迅速做决定：早八前不知道自己有哪些干净衣物，约会前不确定现有单品如何叠穿，换季时更说不清哪些衣服已经沉睡一年。",
+        "本作品面向每周有课、通勤、小组汇报与周末约会的大二/大三住校学生。痛点并不只是“衣服没有地方记”，而是在具体时刻无法迅速做决定：早八前不知道自己有哪些干净衣物，约会前不确定现有单品如何叠穿，换季时更说不清哪些衣服已经沉睡一年。",
         bold_prefix="目标用户与真实场景  ",
     )
     add_body(
@@ -653,11 +653,12 @@ def build():
         [
             ("安装镜像", "`release/我的衣柜-1.0.0-arm64.dmg`", "约 127MB；hdiutil verify 校验有效"),
             ("分发压缩包", "`release/我的衣柜-1.0.0-arm64.zip`", "约 123MB；解压后可运行"),
+            ("全平台发布页", "https://github.com/zhoujunyi-12345/my-wardrobe-studio/releases/tag/v1.0.0", "Windows/Linux/两种 Mac/Android/iOS 模拟器共 6 个独立安装包"),
             ("成品目录", "`release/mac-arm64/我的衣柜.app`", "含自定义图标与 app.asar"),
             ("Windows / Linux / Intel Mac", "GitHub Actions → `release-*`", "原生环境构建 `.exe`、`.AppImage`、`.dmg`"),
             ("Android", "GitHub Actions → `release-android`", "Capacitor SQLite + APK；可配置 release key"),
             ("iOS", "GitHub Actions → `release-ios`", "无 Apple 签名时仅模拟器包；真机需 Developer Program"),
-            ("源码", "本工作区 Git 仓库；提交前推送 GitHub", "保留真实迭代与全平台 CI 配置"),
+            ("源码", "GitHub 仓库 `main` 分支", "保留真实迭代与全平台 CI 配置"),
         ],
         [3.0, 6.0, 7.3],
         font_size=8.8,
@@ -671,7 +672,7 @@ def build():
             "从应用程序或启动台打开。若被系统拦截，右键选择“打开”，或执行 `xattr -dr com.apple.quarantine \"/Applications/我的衣柜.app\"`。",
             "首次进入空衣柜，可点击“载入示例衣橱”，或直接添加自己的衣物。",
             "进入“设置与云备份”，填写个人 DeepSeek Key；如需云备份，先执行 `supabase/schema.sql`，再填 Supabase URL/anon key 并登录。",
-            "其他平台：将仓库推送到 GitHub，在 Actions 运行 `Build all platforms`，下载对应 Artifact；Android 手机允许“未知来源”后安装 APK。",
+            "其他平台：从 GitHub Release v1.0.0 下载对应安装包；Android 手机允许“未知来源”后安装 APK。需要重新构建时，可在 Actions 运行 `Build all platforms`。",
         ],
     )
     add_subheading(document, "4.2", "数据与已知限制")
@@ -694,6 +695,7 @@ def build():
         ["提交项", "状态/填写内容"],
         [
             ("GitHub 仓库链接", "https://github.com/zhoujunyi-12345/my-wardrobe-studio"),
+            ("安装包 Release", "https://github.com/zhoujunyi-12345/my-wardrobe-studio/releases/tag/v1.0.0"),
             (
                 "演示视频链接",
                 "https://github.com/zhoujunyi-12345/my-wardrobe-studio/blob/main/submission/我的衣柜-演示视频.mp4",

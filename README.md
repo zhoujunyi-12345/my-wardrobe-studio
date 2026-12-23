@@ -100,7 +100,7 @@ c6d2c00f2a512bf3d313c35c1547702c8a88d15b62f0b3548ce41db06e141033
 | Android 8+ | 可安装 `.apk` | 原生构建成功：[APK](release/all-platforms/android/我的衣柜-1.0.0-Android.apk)；当前为调试签名兜底 |
 | iPhone iOS 16+ | `.ipa` / TestFlight | 模拟器包构建成功：[ZIP](release/all-platforms/ios/我的衣柜-1.0.0-iOS-Simulator.zip)；真机仍缺 Apple 签名 |
 
-[成功构建记录](https://github.com/zhoujunyi-12345/my-wardrobe-studio/actions/runs/50504787305) 已在 GitHub Actions 中留档。完整命令、签名与 Secrets 说明见 [多平台构建与签名](docs/多平台构建与签名.md)。
+[成功构建记录](https://github.com/zhoujunyi-12345/my-wardrobe-studio/actions/runs/50504787305) 已在 GitHub Actions 中留档；6 个安装包已发布到 [GitHub Release v1.0.0](https://github.com/zhoujunyi-12345/my-wardrobe-studio/releases/tag/v1.0.0)，可直接下载。完整命令、签名与 Secrets 说明见 [多平台构建与签名](docs/多平台构建与签名.md)。
 
 ### 源码环境
 
