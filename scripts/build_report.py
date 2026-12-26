@@ -1,5 +1,6 @@
 """Build the course-ready Word report for 衣间 · 我的衣柜."""
 
+import re
 from pathlib import Path
 
 from docx import Document
@@ -358,6 +359,79 @@ def restart_page_numbering(section, start: int = 1):
         else:
             sect_pr.insert(list(sect_pr).index(cols), node)
     node.set(qn("w:start"), str(start))
+
+
+def append_ai_appendix(document: Document):
+    """Append the full standalone AI usage statement as report appendix A."""
+    from build_ai_doc import add_inline_runs
+
+    document.add_page_break()
+    add_section_heading(document, "附录", "AI 使用说明")
+    note = document.add_paragraph()
+    note.paragraph_format.space_after = Pt(5)
+    note.paragraph_format.line_spacing = 1.35
+    set_run_font(
+        note.add_run("本附录与单独提交的第 4 项《AI 使用说明》内容一致，便于在一份作品说明文档中完整阅读。"),
+        size=9.8,
+        color=MUTED,
+    )
+
+    markdown = (ROOT / "docs" / "AI使用说明.md").read_text(encoding="utf-8")
+    buffer: list[str] = []
+
+    def flush_paragraph():
+        if not buffer:
+            return
+        text = " ".join(part.strip() for part in buffer if part.strip())
+        buffer.clear()
+        if not text:
+            return
+        p = document.add_paragraph()
+        p.paragraph_format.space_after = Pt(5)
+        p.paragraph_format.line_spacing = 1.38
+        add_inline_runs(p, text)
+
+    for raw in markdown.splitlines():
+        line = raw.rstrip()
+        if line.startswith("## "):
+            flush_paragraph()
+            p = document.add_paragraph(style="Heading 2")
+            p.paragraph_format.space_before = Pt(10)
+            p.paragraph_format.space_after = Pt(3)
+            p.paragraph_format.keep_with_next = True
+            run = p.add_run(line[3:])
+            set_run_font(run, size=11.4, bold=True, color=CORAL, east_asia="Hiragino Sans GB")
+        elif line.startswith("### "):
+            flush_paragraph()
+            p = document.add_paragraph()
+            p.paragraph_format.space_before = Pt(6)
+            p.paragraph_format.space_after = Pt(2)
+            p.paragraph_format.keep_with_next = True
+            run = p.add_run(line[4:])
+            set_run_font(run, size=10.5, bold=True, color=INK, east_asia="Hiragino Sans GB")
+        elif line.startswith("- "):
+            flush_paragraph()
+            p = document.add_paragraph()
+            p.paragraph_format.left_indent = Cm(0.64)
+            p.paragraph_format.first_line_indent = Cm(-0.26)
+            p.paragraph_format.space_after = Pt(3)
+            p.paragraph_format.line_spacing = Pt(14)
+            add_inline_runs(p, "·  " + line[2:])
+        elif re.match(r"^\d+\.\s", line):
+            flush_paragraph()
+            p = document.add_paragraph()
+            p.paragraph_format.left_indent = Cm(0.66)
+            p.paragraph_format.first_line_indent = Cm(-0.42)
+            p.paragraph_format.space_after = Pt(4)
+            p.paragraph_format.line_spacing = Pt(14.5)
+            add_inline_runs(p, line)
+        elif not line.strip():
+            flush_paragraph()
+        elif line.startswith("# "):
+            continue
+        else:
+            buffer.append(line)
+    flush_paragraph()
 
 
 def build():
@@ -917,6 +991,9 @@ def build():
             "在实体 Windows/Linux/Android 设备完成安装走查，并补齐 Apple 签名公证；完善无障碍与键盘全流程操作。",
         ],
     )
+
+    append_ai_appendix(document)
+
     # Properties
     document.core_properties.title = "衣间 · 我的衣柜——作品说明文档"
     document.core_properties.subject = "《数智编程技术基础及应用》个人标志性成果"
