@@ -3,6 +3,8 @@
 from pathlib import Path
 
 from docx import Document
+from docx.enum.section import WD_SECTION
+from docx.enum.style import WD_STYLE_TYPE
 from docx.enum.table import WD_CELL_VERTICAL_ALIGNMENT, WD_TABLE_ALIGNMENT
 from docx.enum.text import WD_ALIGN_PARAGRAPH, WD_BREAK
 from docx.oxml import OxmlElement
@@ -12,6 +14,8 @@ from docx.shared import Cm, Pt, RGBColor
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "docs" / "我的衣柜-作品说明文档.docx"
+OFFICIAL_DOCX = ROOT / "submission" / "电子版" / "周俊屹-我的衣柜-作品说明文档.docx"
+COVER_TEMPLATE = ROOT / "templates" / "统一封面模板.docx"
 SHOTS = ROOT / "docs" / "screenshots"
 DIAGRAMS = ROOT / "docs" / "diagrams"
 
@@ -57,6 +61,13 @@ def set_run_font(
         run.italic = italic
     if color:
         run.font.color.rgb = rgb(color)
+    lang = rpr.find(qn("w:lang"))
+    if lang is None:
+        lang = OxmlElement("w:lang")
+        rpr.append(lang)
+    lang.set(qn("w:val"), "en-US")
+    lang.set(qn("w:eastAsia"), "en-US")
+    lang.set(qn("w:bidi"), "ar-SA")
     return run
 
 
@@ -214,12 +225,12 @@ def add_body(document, text: str, bold_prefix: str | None = None, color=INK_SOFT
 
 def add_bullets(document, items: list[str], color=INK_SOFT):
     for item in items:
-        paragraph = document.add_paragraph(style="List Bullet")
+        paragraph = document.add_paragraph()
         paragraph.paragraph_format.left_indent = Cm(0.64)
         paragraph.paragraph_format.first_line_indent = Cm(-0.26)
         paragraph.paragraph_format.space_after = Pt(3)
-        paragraph.paragraph_format.line_spacing = 1.32
-        run = paragraph.add_run(item)
+        paragraph.paragraph_format.line_spacing = Pt(14)
+        run = paragraph.add_run("·  " + item)
         set_run_font(run, size=9.8, color=color)
 
 
@@ -229,7 +240,7 @@ def add_numbered(document, items: list[str]):
         paragraph.paragraph_format.left_indent = Cm(0.66)
         paragraph.paragraph_format.first_line_indent = Cm(-0.42)
         paragraph.paragraph_format.space_after = Pt(4)
-        paragraph.paragraph_format.line_spacing = 1.35
+        paragraph.paragraph_format.line_spacing = Pt(14.5)
         number = paragraph.add_run(f"{index:02d}  ")
         set_run_font(number, size=9.5, bold=True, color=CORAL)
         run = paragraph.add_run(item)
@@ -305,9 +316,56 @@ def add_header(section, text: str):
     p_pr.append(p_bdr)
 
 
+def fill_official_cover(document: Document):
+    """Fill the university cover in place while preserving the supplied template."""
+    values = {
+        "作品名称": "衣间·我的衣柜",
+        "姓名": "周俊屹",
+        "班级": "数字经济2502",
+        "学号": "1025007367",
+    }
+    for row in document.tables[0].rows:
+        label = row.cells[0].text.strip()
+        if label not in values:
+            continue
+        paragraph = row.cells[1].paragraphs[0]
+        paragraph.alignment = WD_ALIGN_PARAGRAPH.LEFT
+        run = paragraph.add_run(values[label])
+        set_run_font(
+            run,
+            size=14,
+            bold=False,
+            color="1F2937",
+            east_asia="微软雅黑",
+            latin="微软雅黑",
+        )
+
+    for paragraph in document.paragraphs:
+        if paragraph.text.replace(" ", "").startswith("2026年") and len(paragraph.runs) >= 7:
+            paragraph.runs[3].text = "12"
+            paragraph.runs[5].text = "27"
+            break
+
+
+def restart_page_numbering(section, start: int = 1):
+    sect_pr = section._sectPr
+    node = sect_pr.find(qn("w:pgNumType"))
+    if node is None:
+        node = OxmlElement("w:pgNumType")
+        cols = sect_pr.find(qn("w:cols"))
+        if cols is None:
+            sect_pr.append(node)
+        else:
+            sect_pr.insert(list(sect_pr).index(cols), node)
+    node.set(qn("w:start"), str(start))
+
+
 def build():
-    document = Document()
-    section = document.sections[0]
+    document = Document(COVER_TEMPLATE)
+    fill_official_cover(document)
+
+    # Keep the supplied cover page unnumbered, then start the body on a fresh page.
+    section = document.add_section(WD_SECTION.NEW_PAGE)
     section.page_width = Cm(21)
     section.page_height = Cm(29.7)
     section.top_margin = Cm(1.85)
@@ -316,75 +374,37 @@ def build():
     section.right_margin = Cm(2.05)
     section.header_distance = Cm(0.7)
     section.footer_distance = Cm(0.75)
+    section.header.is_linked_to_previous = False
+    section.footer.is_linked_to_previous = False
     add_header(section, "《数智编程技术基础及应用》个人标志性成果说明")
     add_page_number_footer(section, "衣间 · 我的衣柜  |  AI 私人衣橱与穿搭决策桌面应用")
+    restart_page_numbering(section)
 
     styles = document.styles
-    styles["Normal"].font.name = "Times New Roman"
-    styles["Normal"]._element.rPr.rFonts.set(qn("w:eastAsia"), "Songti SC")
-    styles["Normal"].font.size = Pt(10.2)
-    styles["Normal"].font.color.rgb = rgb(INK_SOFT)
-
-    title_style = styles["Title"]
-    title_style.font.name = "Times New Roman"
-    title_style._element.rPr.rFonts.set(qn("w:eastAsia"), "Hiragino Sans GB")
-    title_style.font.size = Pt(29)
-    title_style.font.bold = True
-    title_style.font.color.rgb = rgb(INK)
-    for border in title_style.element.xpath("./w:pPr/w:pBdr/w:bottom"):
-        border.set(qn("w:val"), "nil")
+    normal = styles["Normal"]
+    normal.font.name = "Times New Roman"
+    normal._element.get_or_add_rPr().get_or_add_rFonts().set(qn("w:eastAsia"), "Songti SC")
+    normal.font.size = Pt(10.2)
+    normal.font.color.rgb = rgb(INK_SOFT)
 
     for style_name in ("Heading 1", "Heading 2"):
-        styles[style_name].font.name = "Times New Roman"
-        styles[style_name]._element.rPr.rFonts.set(qn("w:eastAsia"), "Hiragino Sans GB")
-        styles[style_name].font.color.rgb = rgb(INK if style_name == "Heading 1" else CORAL)
-        styles[style_name].font.bold = True
-
-    # Cover
-    spacer = document.add_paragraph()
-    spacer.paragraph_format.space_before = Pt(34)
-    eyebrow = document.add_paragraph()
-    eyebrow.paragraph_format.space_after = Pt(7)
-    run = eyebrow.add_run("《数智编程技术基础及应用》 · 个人标志性成果")
-    set_run_font(run, size=9.5, bold=True, color=CORAL, east_asia="Hiragino Sans GB")
-
-    title = document.add_paragraph(style="Title")
-    title.paragraph_format.space_after = Pt(2)
-    run = title.add_run("衣间 · 我的衣柜")
-    set_run_font(run, size=29, bold=True, color=INK, east_asia="Songti SC")
-    subtitle = document.add_paragraph()
-    subtitle.paragraph_format.space_after = Pt(20)
-    run = subtitle.add_run("AI 私人衣橱与穿搭决策桌面应用")
-    set_run_font(run, size=14.5, color=CORAL, east_asia="Songti SC")
-
-    cover_table = document.add_table(rows=6, cols=2)
-    cover_table.alignment = WD_TABLE_ALIGNMENT.LEFT
-    cover_table.autofit = False
-    set_table_borders(cover_table, color=LINE, size="0")
-    cover_fields = [
-        ("姓名", "周俊屹"),
-        ("学号", "1025007367"),
-        ("班级", "数字经济2502"),
-        ("完成日期", "2026 年 12 月 26 日"),
-        ("GitHub 仓库", "https://github.com/zhoujunyi-12345/my-wardrobe-studio"),
-        (
-            "演示视频",
-            "https://github.com/zhoujunyi-12345/my-wardrobe-studio/blob/main/submission/我的衣柜-演示视频.mp4",
-        ),
-    ]
-    for row, (label, value) in zip(cover_table.rows, cover_fields):
-        write_cell(row.cells[0], label, bold=True, color=MUTED, size=9.5)
-        write_cell(row.cells[1], value, bold=False, color=INK, size=10)
-    set_table_width(cover_table, [3.0, 11.8])
-
-    document.add_paragraph().paragraph_format.space_after = Pt(6)
-    add_image(
-        document,
-        SHOTS / "01-wardrobe.png",
-        "图 1  暖色编辑杂志感的“我的衣柜”主界面（成品包真实截图）",
-        width_cm=14.4,
-    )
-    document.add_page_break()
+        try:
+            style = styles[style_name]
+        except KeyError:
+            style = styles.add_style(style_name, WD_STYLE_TYPE.PARAGRAPH)
+        style.base_style = normal
+        style.paragraph_format.space_before = Pt(24 if style_name == "Heading 1" else 10)
+        style.paragraph_format.space_after = Pt(0)
+        style.paragraph_format.keep_with_next = True
+        style.font.name = "Times New Roman"
+        rpr = style._element.get_or_add_rPr()
+        rfonts = rpr.rFonts
+        if rfonts is None:
+            rfonts = OxmlElement("w:rFonts")
+            rpr.insert(0, rfonts)
+        rfonts.set(qn("w:eastAsia"), "Hiragino Sans GB")
+        style.font.color.rgb = rgb(INK if style_name == "Heading 1" else CORAL)
+        style.font.bold = True
 
     # 1
     add_section_heading(document, "01", "问题与用户")
@@ -469,7 +489,7 @@ def build():
     add_image(
         document,
         DIAGRAMS / "function-structure.png",
-        "图 2  功能结构图：五个模块共享本地库存，并形成录入到备份的数据闭环",
+        "图 1  功能结构图：五个模块共享本地库存，并形成录入到备份的数据闭环",
         width_cm=15.9,
     )
     add_table(
@@ -494,7 +514,7 @@ def build():
     add_image(
         document,
         SHOTS / "02-outfits.png",
-        "图 3  穿搭搭配页：AI 入口、场景/天气筛选与拼贴搭配卡片",
+        "图 2  穿搭搭配页：AI 入口、场景/天气筛选与拼贴搭配卡片",
         width_cm=16.2,
     )
     add_body(
@@ -511,7 +531,7 @@ def build():
     add_image(
         document,
         DIAGRAMS / "data-relations.png",
-        "图 4  数据关系图：三张业务表、外键规则与两张支撑表",
+        "图 3  数据关系图：三张业务表、外键规则与两张支撑表",
         width_cm=15.9,
     )
     add_table(
@@ -563,7 +583,7 @@ def build():
     add_image(
         document,
         DIAGRAMS / "ai-flow.png",
-        "图 5  AI 流程图：程序定边界，DeepSeek 做组合推理，用户决定是否保存",
+        "图 4  AI 流程图：程序定边界，DeepSeek 做组合推理，用户决定是否保存",
         width_cm=15.9,
     )
     add_table(
@@ -581,7 +601,7 @@ def build():
     add_image(
         document,
         SHOTS / "05-ai-stylist.png",
-        "图 6  AI 私人造型顾问：先收集场景上下文，再生成受约束的结构化提案",
+        "图 5  AI 私人造型顾问：先收集场景上下文，再生成受约束的结构化提案",
         width_cm=12.0,
     )
     add_callout(
@@ -645,6 +665,12 @@ def build():
         ],
         [3.4, 8.8, 4.1],
         font_size=8.5,
+    )
+    add_image(
+        document,
+        SHOTS / "01-wardrobe.png",
+        "图 6  暖色编辑杂志感的“我的衣柜”主界面（成品包真实截图）",
+        width_cm=14.4,
     )
     add_image(
         document,
@@ -894,12 +920,16 @@ def build():
     # Properties
     document.core_properties.title = "衣间 · 我的衣柜——作品说明文档"
     document.core_properties.subject = "《数智编程技术基础及应用》个人标志性成果"
-    document.core_properties.author = "我的衣柜课程项目"
+    document.core_properties.author = "周俊屹"
     document.core_properties.keywords = "AI, 衣橱, Electron, React, SQLite, DeepSeek, Supabase"
     document.core_properties.comments = "包含设计、功能、安装、AI 使用、三轮迭代、完成度与复盘。"
 
+    OUT.parent.mkdir(parents=True, exist_ok=True)
+    OFFICIAL_DOCX.parent.mkdir(parents=True, exist_ok=True)
     document.save(OUT)
+    document.save(OFFICIAL_DOCX)
     print(OUT)
+    print(OFFICIAL_DOCX)
 
 
 if __name__ == "__main__":

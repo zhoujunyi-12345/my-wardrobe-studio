@@ -11,6 +11,7 @@ coverage/
 !.env.example
 build/icon.iconset/
 dist/
+submission/*.zip
 .signing/
 *.jks
 *.keystore
