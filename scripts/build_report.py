@@ -13,6 +13,7 @@ from docx.shared import Cm, Pt, RGBColor
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "docs" / "我的衣柜-作品说明文档.docx"
 SHOTS = ROOT / "docs" / "screenshots"
+DIAGRAMS = ROOT / "docs" / "diagrams"
 
 INK = "211D19"
 INK_SOFT = "4C433B"
@@ -364,7 +365,7 @@ def build():
         ("姓名", "周俊屹"),
         ("学号", "1025007367"),
         ("班级", "数字经济2502"),
-        ("完成日期", "2026 年 12 月 19 日"),
+        ("完成日期", "2026 年 12 月 26 日"),
         ("GitHub 仓库", "https://github.com/zhoujunyi-12345/my-wardrobe-studio"),
         (
             "演示视频",
@@ -465,6 +466,12 @@ def build():
         document,
         "应用由五个相互依赖的模块组成：我的衣柜保存唯一真实库存；洗衣待办改变衣物可用状态；穿搭搭配消费库存并回写整套穿着；断舍离复盘穿着数据；备份与设置负责数据持久化、可解释性与 AI 接口。",
     )
+    add_image(
+        document,
+        DIAGRAMS / "function-structure.png",
+        "图 2  功能结构图：五个模块共享本地库存，并形成录入到备份的数据闭环",
+        width_cm=15.9,
+    )
     add_table(
         document,
         ["模块", "输入", "处理", "结果保存/展示"],
@@ -482,12 +489,12 @@ def build():
     add_subheading(document, "2.4", "界面与导航")
     add_body(
         document,
-        "导航固定为“我的衣柜、穿搭搭配、洗衣待办、断舍离”，底部提供导出、导入与设置。页面采用暖米白背景、墨黑侧栏、番茄红主行动与鼠尾草绿状态色，标题使用宋体系衬线字，衣物以照片或颜色色块呈现，搭配以拼贴画板展示。",
+        "导航固定为“我的衣柜、穿搭搭配、洗衣待办、断舍离”，底部提供导出、导入与设置。视觉规范采用暖米白 `#F3EDE3`、墨黑 `#211D19` 侧栏、番茄红 `#C74634` 主行动与鼠尾草绿 `#687B62` 状态色；标题使用宋体系衬线字，正文与数字使用清晰无衬线体和衬线数字；布局以 8px 为间距基准，主内容最大宽度 1480px，卡片圆角 17–24px，按钮、筛选器、弹窗与空状态沿用同一套色彩和反馈语言。",
     )
     add_image(
         document,
         SHOTS / "02-outfits.png",
-        "图 2  穿搭搭配页：AI 入口、场景/天气筛选与拼贴搭配卡片",
+        "图 3  穿搭搭配页：AI 入口、场景/天气筛选与拼贴搭配卡片",
         width_cm=16.2,
     )
     add_body(
@@ -500,6 +507,12 @@ def build():
     add_body(
         document,
         "核心采用 3 张业务表，并用两张支撑表保存 AI 可解释日志和配置。衣物和搭配通过 `outfit_clothes` 建立多对多关系；删除衣物时关联自动级联，AI 日志的采纳搭配被删除时只置空，不删除历史。",
+    )
+    add_image(
+        document,
+        DIAGRAMS / "data-relations.png",
+        "图 4  数据关系图：三张业务表、外键规则与两张支撑表",
+        width_cm=15.9,
     )
     add_table(
         document,
@@ -547,6 +560,12 @@ def build():
             "超时、断网、401/403、402、429、无效 JSON 都保留用户输入并给出中文提示，不崩溃、不假装成功。",
         ],
     )
+    add_image(
+        document,
+        DIAGRAMS / "ai-flow.png",
+        "图 5  AI 流程图：程序定边界，DeepSeek 做组合推理，用户决定是否保存",
+        width_cm=15.9,
+    )
     add_table(
         document,
         ["控制环节", "控制者", "依据"],
@@ -562,7 +581,7 @@ def build():
     add_image(
         document,
         SHOTS / "05-ai-stylist.png",
-        "图 3  AI 私人造型顾问：先收集场景上下文，再生成受约束的结构化提案",
+        "图 6  AI 私人造型顾问：先收集场景上下文，再生成受约束的结构化提案",
         width_cm=12.0,
     )
     add_callout(
@@ -630,13 +649,13 @@ def build():
     add_image(
         document,
         SHOTS / "03-laundry.png",
-        "图 4  洗衣待办：待洗与清洗中双栏，一键完成洗护流转",
+        "图 7  洗衣待办：待洗与清洗中双栏，一键完成洗护流转",
         width_cm=12.0,
     )
     add_image(
         document,
         SHOTS / "04-declutter.png",
-        "图 5  断舍离：自动统计、365 天规则与 AI 整理建议入口",
+        "图 8  断舍离：自动统计、365 天规则与 AI 整理建议入口",
         width_cm=12.0,
     )
 
@@ -744,7 +763,7 @@ def build():
     add_callout(
         document,
         "如实披露",
-        "本项目由 OpenAI Codex 协作生成工程代码、测试、界面与文档初稿；学生确认了课程对齐、桌面形态、本地优先、AI 范围、Supabase 定位与暖色视觉方向。提交前必须由本人验收、理解并录制演示，不伪造真实用户反馈。",
+        "本项目由 OpenAI Codex 协作生成工程代码、测试、界面与文档初稿；学生确认了课程对齐、桌面形态、本地优先、AI 范围、Supabase 定位与暖色视觉方向，并完成个人 Key 实测、本人配音演示和 GitHub 交付核对；不伪造真实用户反馈。",
         fill=CORAL_SOFT,
         accent=CORAL,
     )
@@ -757,13 +776,14 @@ def build():
             "程序负责输入组织、库存过滤、JSON 校验、可用状态校验、失败日志与最终保存；用户决定是否采纳。",
         ],
     )
-    add_subheading(document, "7.2", "本人应负责的判断与修改")
+    add_subheading(document, "7.2", "本人已完成的判断、修改与验收")
     add_bullets(
         document,
         [
             "本人已确认：与课程文档冲突时以文档为准；重做 UI；SQLite 主库、Supabase 可选；AI 范围先聚焦穿搭。",
-            "本人应完成：启动安装包走查、填入个人 Key 实测、真实 Supabase 验收、个人文案/数据调整、GitHub 与视频链接填写。",
-            "本人应能够口头解释：三张表关系、AI 去幻觉校验、JSON 备份事务、Electron 主进程与渲染层隔离、三轮迭代依据。",
+            "本人已完成：真实启动并走查 macOS ARM64 安装版；填入个人 DeepSeek Key，连接测试成功并生成 2 套真实提案；录制 2 分 50 秒本人配音视频；核对姓名、学号、GitHub、Release 与视频链接。",
+            "本人已理解并能解释：`clothes / outfits / outfit_clothes` 关系、Electron IPC 与 `contextBridge`、DeepSeek 上下文与本地二次校验、JSON 事务恢复、三轮以上迭代依据。",
+            "保持如实边界：Supabase 真实项目、Windows/Linux/Android 实体机走查、iOS 真机签名不属于本次已验证范围。",
         ],
     )
     add_subheading(document, "7.3", "隐私与失败边界")
@@ -826,7 +846,7 @@ def build():
             ("手动/随机搭配与场景天气筛选", "已完成", "SQLite 自动化 + UI 实测"),
             ("DeepSeek 穿搭核心", "已完成", "真实 Key 连接并生成 2 套提案；401/断网/幻觉另有自动化验证"),
             ("断舍离统计与 365 天筛选", "已完成", "自动化 + UI 实测"),
-            ("AI 整理建议", "已完成（模拟验收）", "真实 Key 由本人填入后验收"),
+            ("AI 整理建议", "已完成（模拟验收）", "穿搭真实生成已验收；整理建议保留模拟验收"),
             ("JSON 导出/预览/事务恢复", "已完成", "真实系统对话框实测 + 自动化"),
             ("Supabase 云备份", "已完成（待真实项目验收）", "SQL/RLS/RPC/登录代码齐全；无个人凭据"),
             ("空/加载/错误/确认/Toast", "已完成", "主要异常有明确提示"),
@@ -871,14 +891,6 @@ def build():
             "在实体 Windows/Linux/Android 设备完成安装走查，并补齐 Apple 签名公证；完善无障碍与键盘全流程操作。",
         ],
     )
-    add_callout(
-        document,
-        "提交前最后检查",
-        "安装包可打开；个人 Key 已实测；三轮 Git 提交已推送；视频不超过 3 分钟且本人出声；报告中的姓名、学号、GitHub 与视频链接已填写；所有“待验收”项没有被改写成虚假完成。",
-        fill=SAGE_SOFT,
-        accent=SAGE,
-    )
-
     # Properties
     document.core_properties.title = "衣间 · 我的衣柜——作品说明文档"
     document.core_properties.subject = "《数智编程技术基础及应用》个人标志性成果"
