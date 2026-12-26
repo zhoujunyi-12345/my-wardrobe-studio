@@ -1,0 +1,20 @@
+我的衣柜 v1.0.0 全平台安装包
+
+GitHub Release 下载页：
+https://github.com/zhoujunyi-12345/my-wardrobe-studio/releases/tag/v1.0.0
+
+Release 附件：
+1. MyWardrobe-1.0.0-Windows-x64.exe
+2. MyWardrobe-1.0.0-macOS-AppleSilicon-arm64.dmg
+3. MyWardrobe-1.0.0-macOS-Intel-x64.dmg
+4. MyWardrobe-1.0.0-Linux-x64.AppImage
+5. MyWardrobe-1.0.0-Android.apk
+6. MyWardrobe-1.0.0-iOS-Simulator.zip
+
+说明：
+- macOS ARM64 安装版已在本机实际启动和走查。
+- Windows、Linux、Intel Mac、Android 已由原生环境构建成功，但未在对应
+  实体设备人工安装走查。
+- Android 当前使用调试签名兜底，可直接侧载安装。
+- iOS 文件是模拟器包，普通 iPhone 真机需要 Apple Developer 签名。
+- 课程硬要求为“移动端 APK 或桌面应用”，当前同时提供桌面安装包与 APK。

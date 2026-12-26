@@ -1,0 +1,17 @@
+GitHub 源码仓库：
+https://github.com/zhoujunyi-12345/my-wardrobe-studio
+
+GitHub Release v1.0.0：
+https://github.com/zhoujunyi-12345/my-wardrobe-studio/releases/tag/v1.0.0
+
+最终演示视频：
+https://github.com/zhoujunyi-12345/my-wardrobe-studio/blob/main/submission/我的衣柜-演示视频.mp4
+
+仓库内容：
+- Electron + React + TypeScript + SQLite 桌面端源码
+- Capacitor Android/iOS 移动端工程
+- DeepSeek 运行时 AI 与本地二次校验
+- JSON 事务备份、恢复与可选 Supabase 云备份脚本
+- 16 项 Vitest 自动化测试
+- 多平台 GitHub Actions 原生构建配置
+- 设计、AI 使用、迭代、测试、安装验证与演示脚本文档
